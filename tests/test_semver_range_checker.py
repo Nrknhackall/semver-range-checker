@@ -16,6 +16,13 @@ class SemVerTests(unittest.TestCase):
     def test_build_metadata_does_not_change_precedence(self):
         self.assertEqual(Version.parse("1.2.3+abc"), Version.parse("1.2.3+xyz"))
 
+    def test_equal_precedence_versions_have_equal_hashes(self):
+        first = Version.parse("1.2.3+abc")
+        second = Version.parse("1.2.3+xyz")
+        self.assertEqual(first, second)
+        self.assertEqual(hash(first), hash(second))
+        self.assertEqual(len({first, second}), 1)
+
     def test_greater_equal_and_less(self):
         self.assertTrue(matches("1.5.0", ">=1.2.0 <2.0.0"))
 
