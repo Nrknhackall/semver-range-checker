@@ -55,6 +55,9 @@ class Version:
             return NotImplemented
         return self._precedence() == other._precedence()
 
+    def __hash__(self):
+        return hash(self._precedence())
+
     def __lt__(self, other):
         if not isinstance(other, Version):
             return NotImplemented
