@@ -38,6 +38,11 @@ class SemVerTests(unittest.TestCase):
         with self.assertRaises(SemVerError):
             Version.parse("01.2.3")
 
+    def test_rejects_non_ascii_core_digits(self):
+        for value in ("1٢.0.0", "1.1٢.0", "1.0.1٢"):
+            with self.subTest(value=value), self.assertRaises(SemVerError):
+                Version.parse(value)
+
     def test_rejects_numeric_prerelease_leading_zero(self):
         with self.assertRaises(SemVerError):
             Version.parse("1.2.3-01")
