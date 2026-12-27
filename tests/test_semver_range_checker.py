@@ -23,6 +23,16 @@ class SemVerTests(unittest.TestCase):
         self.assertEqual(hash(first), hash(second))
         self.assertEqual(len({first, second}), 1)
 
+    def test_large_core_numbers_parse_and_compare(self):
+        lower = Version.parse("1" * 5000 + ".0.0")
+        higher = Version.parse("9" * 5000 + ".0.0")
+        self.assertLess(lower, higher)
+
+    def test_large_numeric_prerelease_identifiers_compare_without_integer_conversion(self):
+        lower = Version.parse("1.0.0-" + "9" * 5000)
+        higher = Version.parse("1.0.0-1" + "0" * 5000)
+        self.assertLess(lower, higher)
+
     def test_greater_equal_and_less(self):
         self.assertTrue(matches("1.5.0", ">=1.2.0 <2.0.0"))
 

@@ -21,6 +21,16 @@ class SemVerError(ValueError):
     """Input is not a valid complete SemVer version or supported range."""
 
 
+def _parse_integer(value: str) -> int:
+    """Convert ASCII decimal digits without Python's string-digit limit."""
+    first_width = len(value) % 9 or 9
+    number = int(value[:first_width])
+    for start in range(first_width, len(value), 9):
+        chunk = value[start:start + 9]
+        number = number * (10 ** len(chunk)) + int(chunk)
+    return number
+
+
 @total_ordering
 @dataclass(frozen=True)
 class Version:
@@ -35,7 +45,7 @@ class Version:
         match = _VERSION.fullmatch(value.strip())
         if not match:
             raise SemVerError(f"invalid semantic version: {value!r}")
-        major, minor, patch = (int(match.group(i)) for i in (1, 2, 3))
+        major, minor, patch = (_parse_integer(match.group(i)) for i in (1, 2, 3))
         prerelease = tuple(match.group(4).split(".")) if match.group(4) else ()
         for item in prerelease:
             if item.isdigit() and len(item) > 1 and item.startswith("0"):
@@ -46,7 +56,7 @@ class Version:
         if not self.prerelease:
             pre_key = (1, ())
         else:
-            items = tuple((0, int(x)) if x.isdigit() else (1, x) for x in self.prerelease)
+            items = tuple((0, (len(x), x)) if x.isdigit() else (1, x) for x in self.prerelease)
             pre_key = (0, items)
         return (self.major, self.minor, self.patch, pre_key)
 
